@@ -1,0 +1,22 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+// Your specific Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyB-OfWJ_rL96D7SndFvEgcrUMfJF7EZ-Wg",
+  authDomain: "urbanthreadsstore-8bfd1.firebaseapp.com",
+  projectId: "urbanthreadsstore-8bfd1",
+  storageBucket: "urbanthreadsstore-8bfd1.firebasestorage.app",
+  messagingSenderId: "231554001779",
+  appId: "1:231554001779:web:9de3910aa5b129e30c7306",
+  measurementId: "G-G7TBHMXGGP"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+
+// Initialize Services and Export them
+// We export them so app.js, auth.js, and cart.js can share the same database connection
+export const db = getFirestore(app);
+export const auth = getAuth(app);

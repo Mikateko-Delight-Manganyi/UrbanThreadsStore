@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Urban Threads</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container" style="max-width: 400px; margin: 100px auto; padding: 20px; background: #1a1a1a; border-radius: 8px;">
+        <h2 style="text-align: center;">Join the Crew</h2>
+        <input type="email" id="email" placeholder="Email" style="width: 100%; padding: 10px; margin: 10px 0; background: #333; color: white; border: none;">
+        <input type="password" id="password" placeholder="Password" style="width: 100%; padding: 10px; margin: 10px 0; background: #333; color: white; border: none;">
+        <button id="login-btn" style="width: 100%; padding: 12px; background: #ff3e00; color: white; border: none; font-weight: bold; cursor: pointer;">Login</button>
+        <p style="text-align: center; margin-top: 15px;">Don't have an account? <span id="signup-toggle" style="color: #ff3e00; cursor: pointer;">Sign Up</span></p>
+    </div>
+
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const emailInp = document.getElementById('email');
+        const passInp = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const signupToggle = document.getElementById('signup-toggle');
+
+        loginBtn.onclick = async () => {
+            try {
+                await signInWithEmailAndPassword(auth, emailInp.value, passInp.value);
+                window.location.href = "shop.html";
+            } catch (error) { alert(error.message); }
+        };
+
+        signupToggle.onclick = async () => {
+            try {
+                await createUserWithEmailAndPassword(auth, emailInp.value, passInp.value);
+                alert("Account created! You are now logged in.");
+                window.location.href = "shop.html";
+            } catch (error) { alert(error.message); }
+        };
+    </script>
+</body>
+</html>

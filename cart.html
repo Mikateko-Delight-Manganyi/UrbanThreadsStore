@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart | Urban Threads</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 class="logo">URBAN THREADS</h1>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="cart.html">Cart</a>
+        </div>
+    </nav>
+
+    <main class="cart-container" style="padding: 40px 8%; max-width: 800px; margin: auto;">
+        <h2 style="font-family: 'Oswald'; text-transform: uppercase; font-size: 2.5rem;">Your Shopping Bag</h2>
+        
+        <div id="cart-items">
+            <p>Loading your fresh threads...</p>
+        </div>
+
+        <div class="cart-summary" style="margin-top: 30px; border-top: 2px solid #333; padding-top: 20px;">
+            <h3 style="font-family: 'Oswald';">Total: $<span id="cart-total">0.00</span></h3>
+            <button class="checkout-btn" style="width: 100%; padding: 15px; background: #ff3e00; color: white; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 10px;">
+                Proceed to Checkout
+            </button>
+        </div>
+    </main>
+
+    <script type="module">
+        import { db, auth } from './firebase-config.js';
+        import { collection, getDocs, doc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        const cartItemsContainer = document.getElementById('cart-items');
+        const totalDisplay = document.getElementById('cart-total');
+        const checkoutBtn = document.querySelector('.checkout-btn');
+
+        // --- FEATURE: REMOVE INDIVIDUAL ITEM ---
+        window.removeItem = async (docId) => {
+            const user = auth.currentUser;
+            if (user) {
+                try {
+                    await deleteDoc(doc(db, `users/${user.uid}/cart`, docId));
+                    alert("Item removed from cart");
+                    location.reload(); 
+                } catch (error) {
+                    console.error("Error removing item: ", error);
+                }
+            }
+        };
+
+        // --- FEATURE: CHECKOUT (CLEAR ALL) ---
+        window.processCheckout = async () => {
+            const user = auth.currentUser;
+            if (!user) {
+                alert("Please log in to checkout.");
+                return;
+            }
+
+            const querySnapshot = await getDocs(collection(db, `users/${user.uid}/cart`));
+            
+            if (querySnapshot.empty) {
+                alert("Your cart is empty!");
+                return;
+            }
+
+            try {
+                // Use a batch to delete all cart documents at once
+                const batch = writeBatch(db);
+                querySnapshot.forEach((docSnapshot) => {
+                    batch.delete(docSnapshot.ref);
+                });
+
+                await batch.commit();
+                alert("Order Placed Successfully! Your threads are on the way.");
+                location.reload();
+            } catch (error) {
+                console.error("Checkout error: ", error);
+                alert("There was an issue processing your order.");
+            }
+        };
+
+        // Attach Checkout function to the button
+        checkoutBtn.onclick = window.processCheckout;
+
+        // --- FEATURE: LOAD CART ITEMS DYNAMICALLY ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                const querySnapshot = await getDocs(collection(db, `users/${user.uid}/cart`));
+                let total = 0;
+                cartItemsContainer.innerHTML = "";
+
+                if (querySnapshot.empty) {
+                    cartItemsContainer.innerHTML = "<p>Your bag is empty. Go grab some heat at the shop!</p>";
+                    totalDisplay.innerText = "0.00";
+                    return;
+                }
+
+                querySnapshot.forEach((docSnapshot) => {
+                    const item = docSnapshot.data();
+                    total += item.price;
+                    
+                    cartItemsContainer.innerHTML += `
+                        <div class="cart-item" style="display:flex; justify-content:space-between; align-items:center; padding: 20px; border-bottom: 1px solid #222; background: #111; margin-bottom: 10px;">
+                            <div>
+                                <p style="margin: 0; font-weight: bold; font-size: 1.1rem;">${item.name}</p>
+                                <p style="margin: 0; color: #ff3e00;">$${item.price.toFixed(2)}</p>
+                            </div>
+                            <button onclick="removeItem('${docSnapshot.id}')" style="background:transparent; color:#ff3e00; border: 1px solid #ff3e00; padding: 5px 15px; cursor: pointer; font-weight: bold; text-transform: uppercase; transition: 0.3s;">
+                                Remove
+                            </button>
+                        </div>
+                    `;
+                });
+                totalDisplay.innerText = total.toFixed(2);
+            } else {
+                cartItemsContainer.innerHTML = "<p>Please login to view your cart.</p>";
+            }
+        });
+    </script>
+</body>
+</html>

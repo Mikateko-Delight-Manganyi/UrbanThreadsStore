@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop | Urban Threads</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <h1 class="logo">URBAN THREADS</h1>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="shop.html">Shop</a>
+            <a href="cart.html">Cart</a>
+            <span id="user-display">Guest</span>
+            <button id="logout-btn" onclick="logout()" style="display:none;">Logout</button>
+        </div>
+    </nav>
+
+    <header class="shop-header">
+        <h2>Streetwear Collection</h2>
+        <p>Fresh drops for the modern generation.</p>
+    </header>
+
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterProducts('All')">All</button>
+        <button class="filter-btn" onclick="filterProducts('Hoodies')">Hoodies</button>
+        <button class="filter-btn" onclick="filterProducts('T-shirts')">T-shirts</button>
+        <button class="filter-btn" onclick="filterProducts('Sneakers')">Sneakers</button>
+        <button class="filter-btn" onclick="filterProducts('Accessories')">Accessories</button>
+    </div>
+<main style="padding-top: 50px;">
+    <h2 style="text-align: center; font-family: 'Oswald'; text-transform: uppercase;">New Arrivals</h2>
+    
+    <div id="product-container" class="product-grid">
+        </div>
+</main>
+    <script type="module" src="app.js"></script>
+    
+</body>
+</html>
